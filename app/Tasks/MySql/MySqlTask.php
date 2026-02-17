@@ -70,6 +70,18 @@ abstract class MySqlTask extends Task
     }
 
     /**
+     * Escape a password for use in a SQL query wrapped in double quotes.
+     */
+    public static function escapePassword(string $password): string
+    {
+        return str_replace(
+            ['\\', '"'],
+            ['\\\\', '\\"'],
+            $password
+        );
+    }
+
+    /**
      * The SQL query to run, wrapped in a command with the credentials.
      */
     public function render(): string

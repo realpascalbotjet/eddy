@@ -188,6 +188,20 @@ table2
     }
 
     /** @test */
+    public function it_can_create_a_user_with_special_characters_in_password()
+    {
+        TaskRunner::fake(CreateUser::class);
+
+        $this->manager->createUser('protone', 'p@ss%word"test\\slash');
+
+        TaskRunner::assertDispatched(CreateUser::class, function (PendingTask $task) {
+            $this->assertEquals('CREATE USER IF NOT EXISTS `protone`@`1.2.3.4` IDENTIFIED BY "p@ss%word\\"test\\\\slash"; CREATE USER IF NOT EXISTS `protone`@`%` IDENTIFIED BY "p@ss%word\\"test\\\\slash";', $task->task->sql());
+
+            return true;
+        });
+    }
+
+    /** @test */
     public function it_can_update_a_user_password()
     {
         TaskRunner::fake(UpdateUserPassword::class);
